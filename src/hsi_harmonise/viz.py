@@ -63,9 +63,7 @@ def fig_band_agreement(df: pd.DataFrame, path: Path) -> Path:
     a2.set_ylabel("RMSE (reflectance)")
     a1.legend(ncol=2, loc="upper left")
     d = df[df.stage == stages[-1]].set_index("band").loc[bands]
-    for xi, r2 in zip(x, d.r2):
-        a2.text(xi, a2.get_ylim()[1] * 0.95, f"R²\n{r2:.2f}", ha="center", va="top", fontsize=7, color=GREY)
-    a2.set_xticks(x, bands)
+    a2.set_xticks(x, [f"{b}\nR² {r2:.2f}" for b, r2 in zip(bands, d.r2)], fontsize=8)
     a1.set_title("Same-day EnMAP vs Sentinel-2 agreement per band")
     fig.savefig(path)
     plt.close(fig)

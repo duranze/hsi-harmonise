@@ -69,7 +69,9 @@ def main() -> None:
     names = {}
     for k in np.argsort(nd):
         v = nd[k]
-        names[k] = "water" if v < 0 else "bare / built" if v < 0.3 else "sparse veg." if v < 0.6 else "dense veg."
+        swir = km.cluster_centers_[k, 10]  # B11
+        names[k] = ("water / tidal flat" if (v < 0 or swir < 0.05) else "bare / built" if v < 0.3
+                    else "sparse veg." if v < 0.6 else "dense veg.")
     seen: dict[str, int] = {}
     samples, s2pts = {}, {}
     wl = chime.wavelength.values

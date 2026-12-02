@@ -71,13 +71,20 @@ def main() -> None:
     sim_reg = H.to_grid(H.simulate_s2(enmap_reg, args.srf, platform=platform), enmap, "bilinear")
     sim_reg["quality"] = enmap.quality
 
-    # 3) per-band comparison before/after registration
+    # 3) per-band comparison before/after registration.
+    # Headline numbers use land only (S2 SCL vegetation / bare soil): water and the Wadden Sea
+    # tidal flats change between the S2 (10:36 UTC) and EnMAP (11:24 UTC) overpasses.
+    land = np.isin(s2_on_enmap.scl.values, (4, 5))
     rows_out = []
-    for label, sim_ds in (("before_shift", sim), ("after_shift", sim_reg)):
+    for label, sim_ds, surface in (("before_shift", sim, "land"), ("after_shift", sim_reg, "land"),
+                                   ("after_shift_all_clear", sim_reg, "all_clear")):
         ok = clear_mask(sim_ds, s2_on_enmap)
+        if surface == "land":
+            ok &= land
         for b in sim.band.values:
             f = H.fit_band(sim_ds.reflectance.sel(band=b).values[ok], s2_on_enmap.reflectance.sel(band=b).values[ok])
-            rows_out.append({"stage": label, "band": str(b), "wavelength_nm": srf.S2_BANDS[str(b)], **f})
+            rows_out.append({"stage": label, "surface": surface, "band": str(b),
+                             "wavelength_nm": srf.S2_BANDS[str(b)], **f})
     df = pd.DataFrame(rows_out)
     df.to_csv(out / "s2_comparison.csv", index=False)
     print(df[df.stage == "after_shift"][["band", "n", "bias", "rmse", "r2", "slope", "offset"]].round(4).to_string(index=False))

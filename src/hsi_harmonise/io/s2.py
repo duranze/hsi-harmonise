@@ -39,4 +39,5 @@ def read_s2_zarr(path: str | Path, *, bands: list[str] | None = None,
                    names=bands, status="observed", x=src.x.values, y=src.y.values,
                    time=src.time.values, sensor="Sentinel-2", crs=crs, quality=quality,
                    attrs={"source": src.attrs.get("source", "")})
+    ds["scl"] = (("time", "y", "x"), scl.astype("uint8"))
     return add_provenance(ds, "read_s2_zarr", source=str(path), n_dates=int(src.sizes["time"]))

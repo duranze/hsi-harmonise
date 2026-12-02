@@ -160,8 +160,8 @@ def to_grid(ds: xr.Dataset, like: xr.Dataset, resampling: str = "bilinear") -> x
         if name == "reflectance":
             src = src.rio.write_nodata(np.nan, encoded=False)
             out[name] = src.rio.reproject_match(target, resampling=rs).astype("float32")
-        else:  # masks: nearest neighbour, outside → 1 (not clear)
-            src = src.rio.write_nodata(1)
+        else:  # masks: nearest neighbour; outside → 1 (not clear), or 0 (no data) for SCL
+            src = src.rio.write_nodata(0 if name == "scl" else 1)
             out[name] = src.rio.reproject_match(target, resampling=Resampling.nearest)
     out = out.assign_coords({c: ds[c] for c in ("wavelength", "fwhm", "band_status") if c in ds.coords})
     return add_provenance(out.rio.write_crs(ds.rio.crs), "to_grid", resampling=resampling,
