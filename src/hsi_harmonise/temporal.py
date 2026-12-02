@@ -95,3 +95,58 @@ def bfast_lite(t_decimal_years: np.ndarray, y: np.ndarray, *, h: float = 0.15,
     bp = res.rx2("breakpoints").rx2("breakpoints")
     bps = [] if bp is ro.NULL or base.is_na(bp)[0] else [start + (float(i) - 1) / frequency for i in bp]
     return {"breakpoints": bps, "n_obs": int(np.isfinite(reg).sum())}
+
+
+def breakpoints(t: np.ndarray, y: np.ndarray, *, order: int = 1, period: float = 365.25,
+                h: float = 0.15, max_breaks: int = 3) -> dict:
+    """BFAST-Lite-style structural-break search, in pure NumPy.
+
+    Model per segment: ``y = c0 + c1 t + harmonics(order)`` (same design as BFAST Lite's
+    ``response ~ trend + harmon``). Optimal break positions for m = 0..max_breaks are
+    found by dynamic programming over segment RSS (Bai & Perron 2003); m is chosen by
+    BIC. ``h`` is the minimum segment length as a fraction of the observations.
+
+    This mirrors the method of ``bfast::bfastlite`` (Masiliūnas et al. 2021) but is an
+    independent implementation; use :func:`bfast_lite` for the R reference version.
+    """
+    t, y = np.asarray(t, float), np.asarray(y, float)
+    ok = np.isfinite(y)
+    t, y = t[ok], y[ok]
+    n = t.size
+    X = _design(t, order, period, trend=True)
+    k = X.shape[1]
+    hmin = max(int(np.ceil(h * n)), k + 1)
+    if n < 2 * hmin:
+        return {"breaks": [], "break_times": [], "bic": [], "n": n}
+
+    rss = np.full((n, n + 1), np.inf)  # rss[i, j] for segment y[i:j]
+    for i in range(n):
+        for j in range(i + hmin, n + 1):
+            c, *_ = np.linalg.lstsq(X[i:j], y[i:j], rcond=None)
+            r = y[i:j] - X[i:j] @ c
+            rss[i, j] = float(r @ r)
+
+    best = {0: (rss[0, n], [])}
+    cost = {1: rss[0]}  # cost[m][j]: min RSS of y[:j] with m segments
+    arg = {}
+    for m in range(2, max_breaks + 2):
+        prev = cost[m - 1]
+        cur = np.full(n + 1, np.inf)
+        a = np.zeros(n + 1, int)
+        for j in range(m * hmin, n + 1):
+            cand = prev[:j] + rss[:j, j]
+            b = int(np.argmin(cand))
+            cur[j], a[j] = cand[b], b
+        cost[m], arg[m] = cur, a
+        if np.isfinite(cur[n]):
+            bps, j = [], n
+            for mm in range(m, 1, -1):
+                j = arg[mm][j]
+                bps.append(j)
+            best[m - 1] = (cur[n], sorted(bps))
+
+    bic = {m: n * np.log(r / n) + (m + 1) * k * np.log(n) + m * np.log(n) for m, (r, _) in best.items()}
+    m_opt = min(bic, key=bic.get)
+    bps = best[m_opt][1]
+    return {"breaks": bps, "break_times": [float(t[b]) for b in bps],
+            "bic": {int(m): float(v) for m, v in bic.items()}, "n": n}

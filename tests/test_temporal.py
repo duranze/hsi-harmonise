@@ -39,3 +39,20 @@ def test_harmonic_fit_recovers_amplitude_and_phase():
 
 def test_ndvi():
     assert T.ndvi(np.array([0.4]), np.array([0.1]))[0] == pytest.approx(0.6)
+
+
+def test_breakpoints_finds_abrupt_drop():
+    rng = np.random.default_rng(3)
+    t = np.sort(rng.uniform(0, 3 * 365, 120))
+    y = _season(t) + rng.normal(0, 0.02, t.size)
+    y[t > 500] -= 0.25  # e.g. harvest / land-cover change
+    res = T.breakpoints(t, y, order=1, h=0.15, max_breaks=2)
+    assert len(res["break_times"]) == 1
+    assert abs(res["break_times"][0] - 500) < 25
+
+
+def test_breakpoints_none_for_stable_series():
+    rng = np.random.default_rng(4)
+    t = np.sort(rng.uniform(0, 3 * 365, 120))
+    y = _season(t) + rng.normal(0, 0.02, t.size)
+    assert T.breakpoints(t, y, order=1)["breaks"] == []
