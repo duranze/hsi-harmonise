@@ -67,9 +67,15 @@ def resample(ds: xr.Dataset, target: srf_mod.BandSet,
     status = np.where(inside & ~absorbed, "resampled", "masked")
     out = apply_matrix(ds, m, names=target.names, wavelength=target.wavelength, fwhm=target.fwhm,
                        status=status, step="resample")
+    # bands that could not be formed anywhere (e.g. next to source bands the provider blanked)
+    axes = tuple(i for i, d in enumerate(out.reflectance.dims) if d != "band")
+    empty = ~np.isfinite(out.reflectance.values).any(axis=axes)
+    status = np.where(empty, "masked", status)
+    out = out.assign_coords(band_status=("band", status))
     masked = status == "masked"
     out["reflectance"].values[_band_index(out, masked)] = np.nan
-    return add_provenance(out, "mask_bands", n_masked=int(masked.sum()), windows=list(map(list, windows)))
+    return add_provenance(out, "mask_bands", n_masked=int(masked.sum()), n_empty=int(empty.sum()),
+                          windows=list(map(list, windows)))
 
 
 def simulate_s2(ds: xr.Dataset, srf_xlsx: str, platform: str = "S2A",

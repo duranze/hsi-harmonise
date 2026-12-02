@@ -31,7 +31,8 @@ def read_s2_zarr(path: str | Path, *, bands: list[str] | None = None,
     stack *= scale
     scl = src["SCL"].values
     quality = (~np.isin(scl, SCL_CLEAR)).astype("uint8")
-    crs = src.rio.crs if hasattr(src, "rio") and src.rio.crs else None
+    # odc-stac writes the CRS as an attribute of the x/y coordinates (e.g. "epsg:32632")
+    crs = src.x.attrs.get("crs") or src.attrs.get("crs")
     if crs is None and "spatial_ref" in src.coords:
         crs = src["spatial_ref"].attrs.get("crs_wkt")
     ds = make_cube(stack, wavelength=[S2_BANDS[b] for b in bands], fwhm=[S2_FWHM[b] for b in bands],

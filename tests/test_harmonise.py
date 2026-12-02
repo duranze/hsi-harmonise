@@ -69,3 +69,13 @@ def test_estimate_shift_recovers_known_offset():
     moved = shift(ref, (1.5, -2.25), order=3, mode="wrap")
     dy, dx = H.estimate_shift(ref, moved)
     assert dy == pytest.approx(-1.5, abs=0.15) and dx == pytest.approx(2.25, abs=0.15)
+
+
+def test_band_without_valid_support_is_masked():
+    wl = np.arange(1200.0, 1500.0, 12.0)
+    spec = np.full((wl.size, 2, 2), 0.2)
+    spec[(wl > 1300) & (wl < 1400)] = np.nan  # provider-blanked region, like EnMAP L2A
+    out = H.resample(_cube(spec, wl), srf.chime_grid(1250.0, 1320.0))
+    st = dict(zip(out.wavelength.values, out.band_status.values))
+    assert st[1250.0] == "resampled"
+    assert st[1320.0] == "masked"  # its whole response falls on blank bands
