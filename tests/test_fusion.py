@@ -38,3 +38,10 @@ def test_calibration_fraction():
     err = np.array([0.0, 1.0, 3.0])
     sig = np.array([1.0, 1.0, 1.0])
     assert F.coverage_2sigma(err, sig) == pytest.approx(2 / 3)
+
+
+def test_pick_window_prefers_heterogeneous_valid_area():
+    nd = np.full((256, 256), 0.5)
+    nd[128:, 128:] = np.tile([0.1, 0.9], (128, 64))  # mixed fields bottom-right
+    nd[:64, :64] = np.nan
+    assert F.pick_window(nd, 128, step=64) == (128, 128)

@@ -84,3 +84,23 @@ def coverage_2sigma(err: np.ndarray, sigma: np.ndarray) -> float:
     """Share of |error| within 2σ — ≈0.95 if σ is a calibrated Gaussian uncertainty."""
     ok = np.isfinite(err) & np.isfinite(sigma)
     return float(np.mean(np.abs(err[ok]) <= 2 * sigma[ok]))
+
+
+def pick_window(ndvi: np.ndarray, size: int, step: int = 64, min_valid: float = 0.95) -> tuple[int, int]:
+    """Top-left (row, col) of the ``size``×``size`` window with the most NDVI variance.
+
+    High NDVI variance = a mix of crops, bare soil and grass, i.e. the most informative
+    place to test spectral densification. Windows with too many invalid pixels are skipped.
+    """
+    ny, nx = ndvi.shape
+    best, rc = -1.0, (0, 0)
+    for r in range(0, ny - size + 1, step):
+        for c in range(0, nx - size + 1, step):
+            w = ndvi[r:r + size, c:c + size]
+            if np.isfinite(w).mean() >= min_valid:
+                v = float(np.nanvar(w))
+                if v > best:
+                    best, rc = v, (r, c)
+    if best < 0:
+        raise ValueError("no window with enough valid pixels")
+    return rc
