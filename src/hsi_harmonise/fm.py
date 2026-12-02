@@ -22,7 +22,9 @@ def load_dofa(weights: str | Path, device: str = "cuda"):
     model = dofa_base_patch16_224()
     state = torch.load(weights, map_location="cpu", weights_only=True)
     missing, unexpected = model.load_state_dict(state, strict=False)
-    real_missing = [k for k in missing if not k.startswith("head")]
+    # The MAE checkpoint has no classifier head and no fc_norm; a default LayerNorm
+    # (weight 1, bias 0) just standardises the mean-pooled token, which is what we want.
+    real_missing = [k for k in missing if not k.startswith(("head", "fc_norm"))]
     if real_missing:
         raise RuntimeError(f"DOFA weights missing keys: {real_missing[:5]}")
     return model.eval().to(device)
@@ -39,7 +41,8 @@ def patches(cube: np.ndarray, size: int = 224, stride: int = 224, max_nan: float
 
 
 def embed(model, cube: np.ndarray, wavelengths_nm: np.ndarray, *, size: int = 224, stride: int = 224,
-          device: str = "cuda", batch: int = 16, norm: tuple[float, float] | None = None):
+          device: str = "cuda", batch: int = 16, norm: tuple[float, float] | None = None,
+          max_nan: float = 0.05):
     """DOFA embeddings for every valid patch: returns (positions, embeddings[n, 768]).
 
     Inputs are reflectance; they are standardised with one global mean/std (``norm``)
@@ -59,9 +62,9 @@ def embed(model, cube: np.ndarray, wavelengths_nm: np.ndarray, *, size: int = 22
         feats.append(f.float().cpu().numpy())
         buf.clear()
 
-    for r, c, p in patches(cube, size, stride):
+    for r, c, p in patches(cube, size, stride, max_nan=max_nan):
         pos.append((r, c))
-        buf.append((np.nan_to_num(p) - mean) / std)
+        buf.append(np.nan_to_num((p - mean) / std))  # missing pixels → 0 after standardising
         if len(buf) == batch:
             flush()
     if buf:

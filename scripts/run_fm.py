@@ -61,12 +61,18 @@ def main() -> None:
     rng = np.random.default_rng(0)
     perm = rng.permutation(len(posA))
     res = {"n_patches": int(len(posA)), "patch_px": 224, "stride_px": args.stride}
+    # raw embeddings, and after removing each sensor's mean embedding (simple domain alignment:
+    # a wavelength-conditioned model can still carry a sensor-specific offset)
     for name, (a, b) in {"chime_vs_s2obs": (eA, eC), "s2sim_vs_s2obs": (eB, eC), "chime_vs_s2sim": (eA, eB)}.items():
-        res[name] = {
-            "cos_matched_mean": float(fm.cosine(a, b).mean()),
-            "cos_mismatched_mean": float(fm.cosine(a, b[perm]).mean()),
-            "retrieval_top1": fm.retrieval_accuracy(a, b),
-        }
+        res[name] = {}
+        for mode, (aa, bb) in {"raw": (a, b), "centered": (a - a.mean(0), b - b.mean(0))}.items():
+            res[name][mode] = {
+                "cos_matched_mean": float(fm.cosine(aa, bb).mean()),
+                "cos_mismatched_mean": float(fm.cosine(aa, bb[perm]).mean()),
+                "retrieval_top1": fm.retrieval_accuracy(aa, bb),
+            }
+    res["sensor_offset_norm_ratio"] = float(np.linalg.norm(eA.mean(0) - eC.mean(0)) / np.linalg.norm(eC - eC.mean(0), axis=1).mean())
+    res["chance_retrieval"] = 1.0 / len(posA)
     out = run / "fm"
     out.mkdir(exist_ok=True)
     (out / "dofa_summary.json").write_text(json.dumps(res, indent=1))
