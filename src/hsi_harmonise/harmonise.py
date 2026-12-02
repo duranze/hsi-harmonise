@@ -132,3 +132,57 @@ def _band_index(ds: xr.Dataset, band_mask: np.ndarray):
     idx = [slice(None)] * ds.reflectance.ndim
     idx[ds.reflectance.dims.index("band")] = band_mask
     return tuple(idx)
+
+
+def to_grid(ds: xr.Dataset, like: xr.Dataset, resampling: str = "bilinear") -> xr.Dataset:
+    """Reproject every variable of ``ds`` onto the grid of ``like`` (rioxarray).
+
+    Use ``average`` to go from a finer to a coarser grid (e.g. S2 20 m → EnMAP 30 m
+    for validation) and ``bilinear`` from coarser to finer (EnMAP → S2 grid for the
+    CHIME-like product, following CHIME MR-070: L1C resampled to the S2 grid).
+    """
+    from rasterio.enums import Resampling
+
+    rs = getattr(Resampling, resampling)
+    target = like.reflectance if "reflectance" in like else like
+    out = xr.Dataset(attrs=dict(ds.attrs))
+    for name, da in ds.data_vars.items():
+        if not {"x", "y"} <= set(da.dims):
+            out[name] = da
+            continue
+        src = da.rio.write_crs(ds.rio.crs)
+        if name == "reflectance":
+            src = src.rio.write_nodata(np.nan, encoded=False)
+            out[name] = src.rio.reproject_match(target, resampling=rs).astype("float32")
+        else:  # masks: nearest neighbour, outside → 1 (not clear)
+            src = src.rio.write_nodata(1)
+            out[name] = src.rio.reproject_match(target, resampling=Resampling.nearest)
+    out = out.assign_coords({c: ds[c] for c in ("wavelength", "fwhm", "band_status") if c in ds.coords})
+    return add_provenance(out.rio.write_crs(ds.rio.crs), "to_grid", resampling=resampling,
+                          shape=[int(like.sizes["y"]), int(like.sizes["x"])])
+
+
+def shift_cube(ds: xr.Dataset, dy_px: float, dx_px: float) -> xr.Dataset:
+    """Apply a sub-pixel translation by moving the georeference (no resampling).
+
+    ``(dy_px, dx_px)`` is the shift in pixels that registers this cube onto a
+    reference (as returned by :func:`estimate_shift` with the reference first).
+    Row offsets move along -y because image rows increase southwards.
+    """
+    res_x = float(ds.x[1] - ds.x[0])
+    res_y = float(ds.y[1] - ds.y[0])  # negative for north-up
+    out = ds.assign_coords(x=ds.x + dx_px * res_x, y=ds.y + dy_px * res_y)
+    return add_provenance(out, "shift_cube", dy_px=dy_px, dx_px=dx_px)
+
+
+def noise_sigma(ds: xr.Dataset) -> np.ndarray:
+    """Per-band random-noise estimate (reflectance units) from adjacent-pixel differences.
+
+    sigma ~= 1.4826 * MAD(x[i, j+1] - x[i, j]) / sqrt(2). Scene texture inflates it, so it
+    is an upper bound on sensor noise; it is reported as such.
+    """
+    r = ds.reflectance.values
+    d = np.diff(r, axis=-1).reshape(r.shape[0], -1)
+    med = np.nanmedian(d, axis=1, keepdims=True)
+    mad = np.nanmedian(np.abs(d - med), axis=1)
+    return (1.4826 * mad / np.sqrt(2)).astype("float32")

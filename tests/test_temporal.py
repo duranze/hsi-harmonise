@@ -1,0 +1,41 @@
+import numpy as np
+import pytest
+
+from hsi_harmonise import temporal as T
+
+
+def _season(doy):
+    return 0.45 + 0.3 * np.sin(2 * np.pi * (doy - 100) / 365.0)
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_whittaker_reduces_noise_on_irregular_series(seed):
+    rng = np.random.default_rng(seed)
+    doy = np.sort(rng.choice(np.arange(1, 366), 40, replace=False)).astype(float)
+    y = _season(doy) + rng.normal(0, 0.05, doy.size)
+    grid, z = T.whittaker(doy, y, lam=1e4)
+    truth = _season(grid)
+    assert np.sqrt(np.mean((z - truth) ** 2)) < 0.7 * np.sqrt(np.mean((y - _season(doy)) ** 2))
+    assert grid[0] == doy.min() and grid[-1] == doy.max()
+
+
+def test_whittaker_handles_nan_as_missing():
+    doy = np.arange(1.0, 101.0, 5.0)
+    y = 0.2 + 0.001 * doy
+    y[3] = np.nan
+    _, z = T.whittaker(doy, y, lam=10.0)
+    assert np.isfinite(z).all()
+
+
+def test_harmonic_fit_recovers_amplitude_and_phase():
+    doy = np.arange(1.0, 366.0, 7.0)
+    y = _season(doy)
+    fit = T.harmonic_fit(doy, y, order=1, period=365.0)
+    assert fit["amplitude"][0] == pytest.approx(0.3, abs=1e-3)
+    assert fit["mean"] == pytest.approx(0.45, abs=1e-3)
+    pred = T.harmonic_predict(fit, doy)
+    np.testing.assert_allclose(pred, y, atol=1e-6)
+
+
+def test_ndvi():
+    assert T.ndvi(np.array([0.4]), np.array([0.1]))[0] == pytest.approx(0.6)
