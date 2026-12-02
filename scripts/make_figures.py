@@ -18,6 +18,12 @@ from hsi_harmonise.io.s2 import read_s2_zarr
 S2B = ["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B8A", "B09", "B11", "B12"]
 
 
+def matplotlib_norm(v):
+    from matplotlib.colors import Normalize
+
+    return Normalize(vmin=float(np.min(v)), vmax=float(np.max(v)))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--run", required=True)
@@ -120,8 +126,9 @@ def main() -> None:
         ts = pd.read_csv(fdir / "temporal_sample.csv")
         metrics["temporal"] = {"pixels": int(len(ts)), "with_breaks": int((ts.n_breaks > 0).sum()),
                                "median_obs": float(ts.n_obs.median()), "median_harm_rmse": float(ts.harm_rmse.median())}
-        ex = ts.sort_values("n_breaks", ascending=False).head(2).to_dict("records") + \
-            ts[ts.n_breaks == 0].head(1).to_dict("records")
+        ts["mean_ndvi"] = [float(np.nanmean(nd_all[:, int(r), int(c)])) for r, c in zip(ts.row, ts.col)]
+        veg = ts[(ts.mean_ndvi > 0.3) & (ts.n_obs >= 20)].sort_values("amplitude1", ascending=False)
+        ex = veg[veg.n_breaks > 0].head(2).to_dict("records") + veg[veg.n_breaks == 0].head(1).to_dict("records")
         f, ax = plt.subplots(figsize=(7.5, 3.0))
         for i, e in enumerate(ex):
             y_ = nd_all[:, int(e["row"]), int(e["col"])]
@@ -136,6 +143,41 @@ def main() -> None:
         ax.set_title("Sentinel-2 NDVI: Whittaker smoothing and detected breaks (dashed)")
         ax.legend(fontsize=8)
         f.savefig(fig / "ndvi_breaks.png"); plt.close(f)
+    if (fdir / "dense_chime_series.zarr").exists():
+        import matplotlib
+        import matplotlib.pyplot as plt
+        from matplotlib import cm
+
+        dense = xr.open_zarr(fdir / "dense_chime_series.zarr", consolidated=True)
+        nd_d = ((dense.reflectance.sel(band="chime_0860") - dense.reflectance.sel(band="chime_0670")) /
+                (dense.reflectance.sel(band="chime_0860") + dense.reflectance.sel(band="chime_0670"))).values
+        amp = np.nanmax(nd_d, 0) - np.nanmin(nd_d, 0)
+        amp[np.isfinite(nd_d).sum(0) < 15] = np.nan
+        r, c = np.unravel_index(np.nanargmax(np.where(amp < 0.9, amp, np.nan)), amp.shape)
+        px = dense.isel(y=int(r), x=int(c)).load()
+        doy_d = pd.DatetimeIndex(px.time.values).dayofyear.values
+        ok_t = np.isfinite(px.reflectance.values).all(1)
+        f, ax = plt.subplots(figsize=(7.5, 3.4))
+        cmap = matplotlib.colormaps["viridis"]
+        wl_d = px.wavelength.values
+        for k in np.flatnonzero(ok_t):
+            col = cmap((doy_d[k] - doy_d[ok_t].min()) / max(1, np.ptp(doy_d[ok_t])))
+            ax.plot(wl_d, px.reflectance.values[k], color=col, lw=0.9)
+        k0 = np.flatnonzero(ok_t)[np.argmax(nd_d[ok_t, r, c])]
+        ax.fill_between(wl_d, px.reflectance.values[k0] - 2 * px.uncertainty.values[k0],
+                        px.reflectance.values[k0] + 2 * px.uncertainty.values[k0], color=viz.GREY, alpha=0.25, lw=0,
+                        label=f"±2σ (calibrated), DOY {doy_d[k0]}")
+        obs = chime.sel(x=float(px.x), y=float(px.y), method="nearest")
+        obs_use = obs.band_status.values == "resampled"
+        ax.plot(obs.wavelength.values[obs_use], obs.reflectance.values[obs_use], "k--", lw=1, label="EnMAP 2022-08-10 (observed)")
+        sm = cm.ScalarMappable(cmap=cmap, norm=matplotlib_norm(doy_d[ok_t]))
+        f.colorbar(sm, ax=ax, label="day of year 2022", pad=0.01)
+        ax.set_xlabel("wavelength (nm)"); ax.set_ylabel("reflectance (inferred)")
+        ax.set_title(f"Dense pseudo-hyperspectral series for one crop pixel ({int(ok_t.sum())} clear S2 dates)")
+        ax.legend(fontsize=7, loc="upper right")
+        f.savefig(fig / "dense_series.png"); plt.close(f)
+        metrics["dense_series"] = {"dates": int(dense.sizes["time"]), "pixels": [int(dense.sizes["y"]), int(dense.sizes["x"])],
+                                   "bands": int(dense.sizes["band"]), "example_pixel": [int(r), int(c)]}
     if (run / "fm" / "dofa_summary.json").exists():
         metrics["dofa"] = json.loads((run / "fm" / "dofa_summary.json").read_text())
 

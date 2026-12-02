@@ -72,7 +72,43 @@ not sensor noise, limits consistency**.
 
 ## Stage 2 — temporal densification
 
-_Filled in after the stage-2 run (see `out/groningen/fusion/`)._
+**Method.** On the same-day pair, learn a mapping from the 12 Sentinel-2 bands to the
+169 valid CHIME-like bands (1.46 million clear pixels). Two bootstrap ensembles are
+compared, PLS regression (5 members, 12 components) and an MLP (3 members, 2 × 128 units),
+with **spatial block cross-validation**: 32 × 32-pixel blocks (640 m) are assigned to 5 folds,
+so held-out pixels are never neighbours of training pixels. The selected model is then
+applied to every Sentinel-2 date of 2022 in a 5 × 5 km cropland window (30 of 37 dates with
+> 60 % clear pixels), giving a (time, band, y, x) cube with band status `inferred`.
+
+| Model | held-out RMSE | spectral angle | 2σ coverage of raw ensemble spread | factor to reach 95 % |
+|---|---|---|---|---|
+| PLS ensemble | 0.018 | 6.7° | 4 % | 89 |
+| MLP ensemble | **0.015** | **3.2°** | 51 % | 6.4 |
+
+![Fusion CV](figures/fusion_cv.png)
+
+**Reading.** The MLP halves the spectral-angle error of the linear model. Error is lowest
+in the visible (mean RMSE 0.010), where S2 samples densely, and highest across the
+750–1300 nm NIR plateau (0.018, maximum 0.022 at the 1120 nm water band), where a single
+broad S2 band (B08) and B8A must explain the whole shape. The more important result is
+about uncertainty: **bootstrap ensemble spread underestimates the real error by a factor of
+6 (MLP) to 90 (PLS)**. Resampling the training data captures model variance, not the
+information Sentinel-2 never measured. The σ written to the cube is therefore recalibrated
+on held-out blocks (one global factor); a per-band and per-land-cover error model is the
+obvious next step.
+
+![Dense series](figures/dense_series.png)
+
+**Temporal analysis.** On the NDVI series of 400 random pixels (median 30 clear
+observations), a Whittaker smoother (λ = 1000) fills cloud gaps; a seasonal model
+(mean + trend + one harmonic per segment) is fitted with an optimal break search
+(dynamic programming, BIC, minimum segment 20 % of the observations), following the
+BFAST Lite model. 57 % of pixels show at least one break, with break dates clustered at
+day 122–225 (median 180). With a single year these are **management events (emergence,
+harvest, mowing)**, not land-cover change; detecting change proper needs several years,
+which is exactly where BFAST-type methods are used.
+
+![NDVI breaks](figures/ndvi_breaks.png)
 
 ## Stage 3 — does a wavelength-aware foundation model see the same place?
 
