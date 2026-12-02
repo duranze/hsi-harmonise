@@ -63,8 +63,8 @@ def main() -> None:
             tr, te = fid != k, fid == k
             te_idx = np.flatnonzero(te)
             te_idx = rng.choice(te_idx, min(40_000, te_idx.size), replace=False)
-            ens = F.fit_ensemble(X[tr], Y[tr], n_models=5, n_components=12, kind=kind, seed=k,
-                                 max_samples=60_000 if kind == "mlp" else 200_000)
+            ens = F.fit_ensemble(X[tr], Y[tr], n_models=3 if kind == "mlp" else 5, n_components=12, kind=kind,
+                                 seed=k, max_samples=40_000 if kind == "mlp" else 200_000)
             m, s = F.predict_ensemble(ens, X[te_idx])
             errs.append(m - Y[te_idx]); sig.append(s); preds.append(m); truth.append(Y[te_idx])
         err, sg = np.concatenate(errs), np.concatenate(sig)
@@ -85,8 +85,8 @@ def main() -> None:
     pd.DataFrame({"wavelength": wl, **{f"rmse_{k}": v for k, v in per_band.items()}}).to_csv(out / "cv_per_band.csv", index=False)
 
     # final model on all pixels
-    ens = F.fit_ensemble(X, Y, n_models=5, n_components=12, kind=best, seed=42,
-                         max_samples=60_000 if best == "mlp" else 200_000)
+    ens = F.fit_ensemble(X, Y, n_models=3 if best == "mlp" else 5, n_components=12, kind=best, seed=42,
+                         max_samples=40_000 if best == "mlp" else 200_000)
     kcal = summary[best]["calibration_factor"]
 
     # densify over the central 256×256 pixels of the year-series AOI (same 20 m grid)

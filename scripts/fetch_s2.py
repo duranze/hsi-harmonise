@@ -32,8 +32,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tile", help="restrict to one MGRS tile, e.g. 32ULE")
     ap.add_argument("--out", required=True)
     ap.add_argument("--dry-run", action="store_true", help="list matching items only")
+    ap.add_argument("--workers", type=int, default=8,
+                    help="parallel COG reads (keep low behind a proxy)")
     args = ap.parse_args(argv)
 
+    import os
+
+    # Remote COG reads: never hang forever on a stalled connection; retry transient errors.
+    for k, v in {"GDAL_HTTP_TIMEOUT": "60", "GDAL_HTTP_CONNECTTIMEOUT": "20", "GDAL_HTTP_MAX_RETRY": "8",
+                 "GDAL_HTTP_RETRY_DELAY": "3", "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR"}.items():
+        os.environ.setdefault(k, v)
     import planetary_computer
     import pystac_client
     from pyproj import Transformer
@@ -104,7 +112,10 @@ def main(argv: list[str] | None = None) -> int:
     })
     for v in ds.data_vars:
         ds[v].attrs.pop("nodata", None)
-    ds.to_zarr(args.out, mode="w", consolidated=True)
+    import dask
+
+    with dask.config.set(scheduler="threads", num_workers=args.workers):
+        ds.to_zarr(args.out, mode="w", consolidated=True)
     print(f"wrote {args.out}: {dict(ds.sizes)}")
     return 0
 
