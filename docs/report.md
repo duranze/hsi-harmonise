@@ -19,6 +19,8 @@ And do current foundation models treat the harmonised sensors as "the same view"
 | Target grid | CHIME MRD v3.0: 400–2500 nm, 10 nm sampling and FWHM, on the Sentinel-2 20 m grid |
 | Foundation model | DOFA ViT-B/16, MAE pretraining (torchgeo weights, CC-BY-4.0) |
 
+Figures contain modified EnMAP data © DLR 2022 and modified Copernicus Sentinel data 2022.
+
 ## Stage 1 — geometric and spectral harmonisation
 
 **Method.** EnMAP is convolved with the tabulated S2B spectral response functions

@@ -96,3 +96,7 @@ Data are not redistributed here (the EnMAP licence does not allow it); the scrip
 
 Apache-2.0 for the code. Data keep their own licences (EnMAP Data License; Copernicus
 Sentinel data; ESA SRF tables; DOFA weights CC-BY-4.0).
+
+The figures in `docs/figures/` contain modified EnMAP data © DLR 2022 and modified
+Copernicus Sentinel data 2022, processed by the author. Sentinel-2 L2A was accessed
+through Microsoft Planetary Computer.
