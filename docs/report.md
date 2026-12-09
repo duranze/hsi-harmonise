@@ -14,7 +14,7 @@ And do current foundation models treat the harmonised sensors as "the same view"
 | Item | Value |
 |---|---|
 | Hyperspectral | EnMAP L2A, Groningen (NL), 2022-08-10 11:24 UTC, processor v01.05.06; 224 bands, 418–2446 nm, 30 m; 0 % scene cloud cover |
-| Multispectral | Sentinel-2B L2A, tile 32ULE, 2022-08-10 10:36 UTC (same day, 48 min earlier), baseline 05.10; 2022 series over a 10 × 10 km window |
+| Multispectral | Sentinel-2B L2A, tile 32ULE, 2022-08-10, datatake start 10:36 UTC, tile sensed 10:46 UTC (same day, 38 min earlier), baseline 05.10; 2022 series over a 10 × 10 km window |
 | Response functions | ESA S2 SRF table v5 (S2B curves for the S2B scene) |
 | Target grid | CHIME MRD v3.0: 400–2500 nm, 10 nm sampling and FWHM, on the Sentinel-2 20 m grid |
 | Foundation model | DOFA ViT-B/16, MAE pretraining (torchgeo weights, CC-BY-4.0) |

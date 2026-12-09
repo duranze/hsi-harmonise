@@ -82,7 +82,7 @@
 | geometric | 几何对齐 | 跨设备 RMSE（公共波段平均） |
 | spectral | 光谱对齐 | 跨设备 RMSE |
 | radiometric | 辐射对齐 | 留出数据上的跨设备 RMSE |
-| represent | 表征对齐 | 同地检索命中率（波段配置不同） |
+| represent | 表征对齐 | 同地检索命中率（同一套波段，原始嵌入）；波段配置不同的命中率作副指标 |
 | densify | 时间加密（应用） | 留出块 RMSE |
 
 场景是设备对：
@@ -92,7 +92,7 @@
 | enmap-s2 | EnMAP × 哨兵二号 | 格罗宁根一景已有 |
 | enmap-emit | EnMAP × EMIT | 先出配对清单；下载要 NASA Earthdata 账号 |
 | enmap-desis | EnMAP × DESIS | 先出配对清单；只有 400–1000 nm |
-| enmap-prisma | EnMAP × PRISMA | 等 ASI 账号 |
+| enmap-prisma | EnMAP × PRISMA | 等 ASI 账号；账号到位前不写进研究清单（清单里的场景存了就删不掉） |
 
 原来的「光谱重建」「不确定度」两步并入 `densify`，结果保留。原来的「一致性协调」拆进阶梯的三步，
 「表征检索」改名为 `represent`。「Agent 分析」这一步去掉，它不回答主问题。
@@ -105,7 +105,7 @@
 | `scripts/find_pairs.py` | 按设备对、区域、时间窗出配对清单（CSV + JSON） |
 | `src/hsi_harmonise/ladder.py` | 阶梯的四级，输入一对立方体，输出每一级的分波段残差 |
 | `scripts/run_ladder.py` | 对一个配对跑完整阶梯，写 `ladder.json` 和图 |
-| `src/hsi_harmonise/fm.py` | 现有 DOFA 探针改成可换模型、可按阶梯级别取数据 |
+| `scripts/run_fm_ladder.py` | 阶梯每一级的数据送进 DOFA，量同地检索；换模型时在 `fm.py` 里加加载函数 |
 
 读取器（EMIT 的 NetCDF、DESIS 的 GeoTIFF）等数据能下到再写。
 
@@ -123,6 +123,15 @@
 3. 研究清单按本设计重写，在验收实例上预演后再改线上项目。
 4. DOFA 探针按阶梯级别重跑，再加别的模型。
 5. 账号到位后：下载 EnMAP × EMIT 的头几对，写读取器，跑阶梯。
+
+## 做到哪了（12-09）
+
+第 1 到 4 步做完了头一遍，结果在 [`../alignment.md`](../alignment.md)。和设计时的预想有两处不同，都按实测改了：
+
+- 光谱对齐这一级在 EnMAP × 哨兵二号上没有带来改善（哨兵二号波段宽），所以这一格的结论是「这一对分不清」，
+  真正的检验留给 EnMAP × EMIT。
+- 表征这一步的主指标从「波段配置不同时的命中率」改成「同一套波段、原始嵌入的命中率」：前者在 DOFA 上
+  一直停在随机水平，沿阶梯看不出变化，只适合当副指标。
 
 ## 要人来做的
 
