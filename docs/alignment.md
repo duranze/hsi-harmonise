@@ -12,9 +12,11 @@ the same place?
 
 Recent hyperspectral foundation models pool many sensors for pretraining, but align them
 only at the input: resampling to a common band grid, or wavelength-conditioned embedding
-layers, with per-sensor normalisation. None of them reports whether two sensors agree
-over the same ground. This document measures that, starting with the one pair already
-on disk.
+layers, with per-sensor normalisation. Among the papers read for this project, only the
+OFA-HSI dataset paper reports cross-sensor agreement on matched samples; none measures
+how much each alignment step removes, or whether a model's representation agrees across
+sensors over the same ground. This document measures both, starting with the one pair
+already on disk.
 
 ## Matched pairs from public catalogues
 

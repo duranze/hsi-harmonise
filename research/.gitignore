@@ -1,0 +1,9 @@
+# written by prep.py (derived from out/ and docs/) and by hd (local binding to a project)
+/runs/
+/figures/
+/results/
+/split/
+/src/
+/scripts/
+/.hyperdata/
+*.log
