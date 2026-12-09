@@ -1,0 +1,233 @@
+{
+ "numberMatched": null,
+ "numberReturned": 2,
+ "links": [],
+ "features": [
+  {
+   "type": "Feature",
+   "id": "ENMAP01-____L2A-DT0000002446_20220810T112433Z_003_V010502_20251015T000713Z",
+   "collection": "ENMAP_HSI_L2A",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       6.235136,
+       53.337916
+      ],
+      [
+       6.098709,
+       53.068756
+      ],
+      [
+       6.547231,
+       52.997968
+      ],
+      [
+       6.686321,
+       53.266635
+      ],
+      [
+       6.235136,
+       53.337916
+      ]
+     ]
+    ]
+   },
+   "bbox": [
+    6.0987091,
+    52.9979678,
+    6.686321,
+    53.3379164
+   ],
+   "properties": {
+    "version": "01.05.02",
+    "created": "2025-10-15T07:17:11.496Z",
+    "updated": "2026-09-15T01:43:57.636Z",
+    "datetime": "2022-08-10T11:24:36.123557Z",
+    "start_datetime": "2022-08-10T11:24:33.856209Z",
+    "end_datetime": "2022-08-10T11:24:38.390905Z",
+    "platform": "enmap",
+    "proj:epsg": 32632,
+    "sat:relative_orbit": "1928",
+    "sat:orbit_state": "DESCENDING",
+    "eo:cloud_cover": 0,
+    "eo:snow_cover": 0,
+    "view:sun_azimuth": 174.014978,
+    "view:sun_elevation": 52.199339,
+    "processing:facility": "NZ",
+    "processing:level": "L2A",
+    "eop:sensorType": "OPTICAL",
+    "card4l:eastern_geometric_accuracy": 4.0,
+    "card4l:geometric_accuracy_radial_rmse": 8.0,
+    "card4l:northern_geometric_accuracy": 7.0,
+    "card4l:specification": "SR",
+    "card4l:specification_version": "5.0",
+    "data_type": "int16",
+    "enmap:SWIRAOrSWIRBSelected": "SWIRA",
+    "enmap:acquisitionConfiguration": "earth",
+    "enmap:acquisitionType": "EARTH",
+    "enmap:acrossOffNadirAngle": -10.1174026066,
+    "enmap:alongOffNadirAngle": -0.756824034693,
+    "enmap:archivedVersion": "01.04.01",
+    "enmap:biomeType": "Temperate Broadleaf and Mixed Forests",
+    "enmap:cirrus_cover": 0,
+    "enmap:cloud_shadow": 0,
+    "enmap:compressionType": "UNCOMPRESSED",
+    "enmap:datatakeID": "0000002446",
+    "enmap:defectivePixelsSWIR": 14,
+    "enmap:defectivePixelsVNIR": 2,
+    "enmap:haze_cover": 2,
+    "enmap:imageID": "0000001320",
+    "enmap:instrumentStatusOK": "true",
+    "enmap:missionPhase": "routine",
+    "enmap:nodata": -32768,
+    "enmap:non_cloud_shadow": 0,
+    "enmap:numberOfTiles": "12",
+    "enmap:orbitNo": 1928,
+    "enmap:overallQuality": 0,
+    "enmap:overallQualitySWIR": 0,
+    "enmap:overallQualityVNIR": 0,
+    "enmap:ozoneValue": 306,
+    "enmap:phase": "routine",
+    "enmap:processingDate": "2025-10-15T00:07:13.234315Z",
+    "enmap:productScreeningFailedGroups": "NONE",
+    "enmap:productScreeningResultStatus": "OK",
+    "enmap:qualityAtmosphere": 0,
+    "enmap:saturationCrosstalkSWIR": 0,
+    "enmap:saturationCrosstalkVNIR": 0,
+    "enmap:sceneAOT": 80,
+    "enmap:sceneAzimuthAngle": 15.655991587,
+    "enmap:sceneSunglint": 0,
+    "enmap:sceneTerrain": 0,
+    "enmap:sceneWV": 2586,
+    "enmap:season": "summer",
+    "enmap:status": "NOMINAL",
+    "enmap:statusSWIR": "on",
+    "enmap:statusVNIR": "on",
+    "enmap:sunAzimuthAngle": 174.014978,
+    "enmap:sunElevationAngle": 52.199339,
+    "enmap:swirNumberChannelsMissing": 0,
+    "enmap:tileID": "03",
+    "enmap:vnirNumberChannelsMissing": 0,
+    "enmap:water_cover": 1,
+    "eo:instrument": "HSI",
+    "raster:nodata": "null",
+    "sci:citation": "DLR (2025): EnMAP L0 Product 0000002446_03_L0_20220810T205548_010401_20251015 doi: 10.15489/rlyibn8gjc58 Processed to level 2A (version: 010502, parameters: U0BLNNTS306G)"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "ENMAP01-____L2A-DT0000002446_20220810T112424Z_001_V010502_20251014T235259Z",
+   "collection": "ENMAP_HSI_L2A",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       6.505237,
+       53.864146
+      ],
+      [
+       6.367535,
+       53.597526
+      ],
+      [
+       6.821341,
+       53.525791
+      ],
+      [
+       6.961757,
+       53.791926
+      ],
+      [
+       6.505237,
+       53.864146
+      ]
+     ]
+    ]
+   },
+   "bbox": [
+    6.3675348,
+    53.5257909,
+    6.9617574,
+    53.8641457
+   ],
+   "properties": {
+    "version": "01.05.02",
+    "created": "2025-10-15T07:17:11.115Z",
+    "updated": "2026-09-15T01:43:57.115Z",
+    "datetime": "2022-08-10T11:24:27.241084Z",
+    "start_datetime": "2022-08-10T11:24:24.995468Z",
+    "end_datetime": "2022-08-10T11:24:29.486701Z",
+    "platform": "enmap",
+    "proj:epsg": 32632,
+    "sat:relative_orbit": "1928",
+    "sat:orbit_state": "DESCENDING",
+    "eo:cloud_cover": 0,
+    "eo:snow_cover": 0,
+    "view:sun_azimuth": 174.449923,
+    "view:sun_elevation": 51.687792,
+    "processing:facility": "NZ",
+    "processing:level": "L2A",
+    "eop:sensorType": "OPTICAL",
+    "card4l:eastern_geometric_accuracy": 4.0,
+    "card4l:geometric_accuracy_radial_rmse": 8.0,
+    "card4l:northern_geometric_accuracy": 7.0,
+    "card4l:specification": "SR",
+    "card4l:specification_version": "5.0",
+    "data_type": "int16",
+    "enmap:SWIRAOrSWIRBSelected": "SWIRA",
+    "enmap:acquisitionConfiguration": "earth",
+    "enmap:acquisitionType": "EARTH",
+    "enmap:acrossOffNadirAngle": -10.1169221795,
+    "enmap:alongOffNadirAngle": -0.75105950426,
+    "enmap:archivedVersion": "01.04.01",
+    "enmap:biomeType": "Temperate Broadleaf and Mixed Forests",
+    "enmap:cirrus_cover": 0,
+    "enmap:cloud_shadow": 0,
+    "enmap:compressionType": "UNCOMPRESSED",
+    "enmap:datatakeID": "0000002446",
+    "enmap:defectivePixelsSWIR": 25,
+    "enmap:defectivePixelsVNIR": 16,
+    "enmap:haze_cover": 2,
+    "enmap:imageID": "0000001320",
+    "enmap:instrumentStatusOK": "true",
+    "enmap:missionPhase": "routine",
+    "enmap:nodata": -32768,
+    "enmap:non_cloud_shadow": 0,
+    "enmap:numberOfTiles": "12",
+    "enmap:orbitNo": 1928,
+    "enmap:overallQuality": 0,
+    "enmap:overallQualitySWIR": 0,
+    "enmap:overallQualityVNIR": 0,
+    "enmap:ozoneValue": 304,
+    "enmap:phase": "routine",
+    "enmap:processingDate": "2025-10-14T23:52:59.206130Z",
+    "enmap:productScreeningFailedGroups": "NONE",
+    "enmap:productScreeningResultStatus": "OK",
+    "enmap:qualityAtmosphere": 0,
+    "enmap:saturationCrosstalkSWIR": 0,
+    "enmap:saturationCrosstalkVNIR": 0,
+    "enmap:sceneAOT": 156,
+    "enmap:sceneAzimuthAngle": 15.7993801063,
+    "enmap:sceneSunglint": 0,
+    "enmap:sceneTerrain": 1,
+    "enmap:sceneWV": 2622,
+    "enmap:season": "summer",
+    "enmap:status": "NOMINAL",
+    "enmap:statusSWIR": "on",
+    "enmap:statusVNIR": "on",
+    "enmap:sunAzimuthAngle": 174.449923,
+    "enmap:sunElevationAngle": 51.687792,
+    "enmap:swirNumberChannelsMissing": 0,
+    "enmap:tileID": "01",
+    "enmap:vnirNumberChannelsMissing": 0,
+    "enmap:water_cover": 95,
+    "eo:instrument": "HSI",
+    "raster:nodata": "null",
+    "sci:citation": "DLR (2025): EnMAP L0 Product 0000002446_01_L0_20220810T205548_010401_20251014 doi: 10.15489/rlyibn8gjc58 Processed to level 2A (version: 010502, parameters: U0BLNNTS304G)"
+   }
+  }
+ ]
+}

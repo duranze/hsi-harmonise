@@ -1,0 +1,83 @@
+# 多设备高光谱数据怎么对齐（HyperData 研究空间清单；hd research apply 读它）
+# 原始影像不进平台：这里只登记配对清单、指标、图、划分、代码这些派生物。
+# 设计稿：hsi-harmonise 仓 docs/design/2026-12-09-multi-sensor-alignment-design.md
+
+project:
+  name: "多设备高光谱数据怎么对齐"
+  namespace: personal
+  visibility: private
+
+research:
+  question: "几台高光谱设备在近乎同一时刻看同一块地：反射率差多少、差在哪一步；对齐做到哪一级，数据才能混着用，大模型才把两台设备认成同一处？"
+  success_criteria: "配对集：至少三个设备对有公开可复现的同日配对清单。对齐阶梯：每上一级，留出数据上的跨设备 RMSE 都要降，降不动的那一级说清原因。表征：同一套波段下，不做任何特征空间处理的同地检索命中率到 95% 以上；波段配置不同时给出离随机多远。"
+  archive:
+    name: "多设备对齐 · 实验档案（配对清单、指标、图、划分、代码）"
+  evaluator: src/hsi_harmonise/ladder.py
+
+  steps:
+    - {id: pairs, title: 配对集, title_en: Matched pairs, goal: "哪些地方、哪些日子，两台设备都拍到了：只靠公开目录出同地近同时的配对清单", goal_en: "Where and when two sensors saw the same ground: co-located, near-simultaneous pairs from public catalogues only"}
+    - {id: geometric, title: 几何对齐, title_en: Geometric alignment, goal: "错位和像元范围不同造成多少差异：亚像元配准，细的一台按粗的一台的像元范围聚合", goal_en: "How much disagreement comes from misregistration and different footprints"}
+    - {id: spectral, title: 光谱对齐, title_en: Spectral alignment, goal: "波段定义不同造成多少差异：按响应函数卷积到公共波段，对比只按波段中心插值", goal_en: "How much comes from band definition: response-function convolution vs sampling at band centres"}
+    - {id: radiometric, title: 辐射对齐, title_en: Radiometric alignment, goal: "两套产品之间的系统偏差能不能用逐波段线性调整消掉，在没参与拟合的数据上评", goal_en: "Whether a per-band linear adjustment removes the systematic offset, scored on data it was not fitted on"}
+    - {id: represent, title: 表征对齐, title_en: Representation alignment, goal: "对齐做到哪一级，已发布的大模型才把两台设备的同一块地认成同一处", goal_en: "At which rung a published foundation model retrieves the same place across sensors"}
+    - {id: densify, title: 时间加密（应用）, title_en: Temporal densification (application), goal: "对齐之后的一种用法：用哨兵二号的密时间序列把稀疏的成像光谱补密，并给出可信的不确定度", goal_en: "One use of aligned data: densify sparse imaging spectroscopy with the Sentinel-2 series, with calibrated uncertainty"}
+  scenes:
+    - {id: enmap-s2, title: EnMAP × 哨兵二号, title_en: EnMAP × Sentinel-2, note: "格罗宁根 2022-08-10 一对，间隔 38 分钟；公共波段是哨兵二号的 12 个", note_en: "Groningen, 2022-08-10, 38 minutes apart; common bands are the 12 Sentinel-2 bands"}
+    - {id: enmap-emit, title: EnMAP × EMIT, title_en: EnMAP × EMIT, note: "两台都是全谱段成像光谱仪，30 m 对 60 m；EMIT 在空间站上，只覆盖南北纬约 52 度以内", note_en: "Two full-range imaging spectrometers, 30 m vs 60 m; EMIT is on the ISS"}
+    - {id: enmap-desis, title: EnMAP × DESIS, title_en: EnMAP × DESIS, note: "DESIS 只有 400–1000 nm，也在空间站上；DLR 公开目录里的 DESIS 只到 2021 年底，早于 EnMAP 上天", note_en: "DESIS covers 400–1000 nm at 2.55 nm sampling, also on the ISS"}
+  metrics:
+    - {key: pairs_sites, label: 有配对的站点数, label_en: Sites with a pair, unit: 个, unit_en: sites, direction: higher, min_effect: 1}
+    - {key: pairs_total, label: 配对数, label_en: Pairs, unit: 对, unit_en: pairs, direction: higher, min_effect: 1}
+    - {key: pairs_within_1h, label: 间隔一小时内的配对数, label_en: Pairs within one hour, unit: 对, unit_en: pairs, direction: higher, min_effect: 1}
+    - {key: gap_median_min, label: 时间差中位数, label_en: Median time gap, unit: 分钟, unit_en: min, direction: lower, min_effect: 5}
+    - {key: xs_rmse, label: 跨设备 RMSE（公共波段平均，留出块）, label_en: "Cross-sensor RMSE (mean of common bands, held-out blocks)", unit: 反射率, unit_en: reflectance, direction: lower, min_effect: 0.001}
+    - {key: xs_bias_abs, label: 跨设备偏差绝对值（波段平均）, label_en: "Absolute cross-sensor bias (band mean)", unit: 反射率, unit_en: reflectance, direction: lower, min_effect: 0.001}
+    - {key: xs_sam_deg, label: 跨设备光谱角, label_en: Cross-sensor spectral angle, unit: 度, unit_en: deg, direction: lower, min_effect: 0.1}
+    - {key: shift_px, label: 估出的整体错位, label_en: Estimated global shift, unit: 像元, unit_en: px, direction: lower}
+    - {key: shift_residual_px, label: 配准后局部错位中位数, label_en: Median local shift after registration, unit: 像元, unit_en: px, direction: lower, min_effect: 0.05}
+    - {key: retrieval_same_raw, label: 同地检索命中率（同一套波段，原始嵌入）, label_en: "Top-1 retrieval (same bands, raw embeddings)", unit: "", direction: higher, min_effect: 0.02}
+    - {key: retrieval_same_centred, label: 同地检索命中率（同一套波段，去设备均值）, label_en: "Top-1 retrieval (same bands, sensor mean removed)", unit: "", direction: higher, min_effect: 0.02}
+    - {key: retrieval_diff_bands, label: 同地检索命中率（波段配置不同，去设备均值）, label_en: "Top-1 retrieval (different band sets, sensor mean removed)", unit: "", direction: higher, min_effect: 0.02}
+    - {key: sensor_offset_ratio, label: 两台设备嵌入均值之差 / 设备内离散, label_en: Sensor embedding offset over within-sensor spread, unit: 倍, unit_en: "×", direction: lower, min_effect: 0.05}
+    - {key: rmse, label: 留出块 RMSE, label_en: Held-out block RMSE, unit: 反射率, unit_en: reflectance, direction: lower, min_effect: 0.0005}
+    - {key: sam_deg, label: 光谱角, label_en: Spectral angle, unit: 度, unit_en: deg, direction: lower, min_effect: 0.1}
+    - {key: coverage_2sigma_raw, label: 2σ 覆盖率（未校准）, label_en: 2σ coverage (uncalibrated), unit: "", direction: higher, min_effect: 0.01}
+    - {key: coverage_2sigma_calibrated, label: 2σ 覆盖率（校准后）, label_en: 2σ coverage (calibrated), unit: "", direction: higher, min_effect: 0.01}
+    - {key: calibration_factor, label: 放大系数, label_en: Calibration factor, unit: 倍, unit_en: "×", direction: lower, min_effect: 0.1}
+  cells:
+    - {cell: pairs/enmap-s2, primary_metric: pairs_sites, evaluator: src/hsi_harmonise/pairs.py, difficulty: "哨兵二号是系统覆盖，配对多；难在挑哪些站点先下载：EnMAP 格罗宁根以外的景要 DLR 账号"}
+    - {cell: pairs/enmap-emit, primary_metric: pairs_sites, evaluator: src/hsi_harmonise/pairs.py, difficulty: "两台都是按需拍摄、幅宽窄，同一天拍到同一块地靠运气；EMIT 轨道不过高纬度"}
+    - {cell: pairs/enmap-desis, primary_metric: pairs_sites, evaluator: src/hsi_harmonise/pairs.py, difficulty: "DLR 公开目录里的 DESIS 只到 2021-12-30，EnMAP 2022 年才开始拍，公开目录里两者没有同期数据；2022 年以后的 DESIS 可能在 DLR 的 EOWEB 平台（要账号，没核实）"}
+    - {cell: geometric/enmap-s2, primary_metric: xs_rmse, split: ladder-blocks-v1, samples: 554122, difficulty: "EnMAP 相对哨兵二号错开近一个像元（27 m / 10.5 m）；田块边界多，错位直接变成假差异"}
+    - {cell: spectral/enmap-s2, primary_metric: xs_rmse, split: ladder-blocks-v1, samples: 554122, difficulty: "哨兵二号波段宽，按响应函数卷积和按中心插值差别小，而且会被两套产品的整体偏移盖住；这一级真正的检验要等两台成像光谱仪的配对"}
+    - {cell: radiometric/enmap-s2, primary_metric: xs_rmse, split: ladder-blocks-v1, samples: 554122, difficulty: "调整之后还剩 0.017，是传感器噪声上界的十几倍；只有一景，系数换个站点、换个日期是否成立没法验"}
+    - {cell: geometric/enmap-emit, primary_metric: xs_rmse, difficulty: "30 m 对 60 m：细的一台要按粗的一台的像元范围聚合；数据还没下载，要 NASA Earthdata 和 DLR 账号"}
+    - {cell: spectral/enmap-emit, primary_metric: xs_rmse, difficulty: "两台都是窄波段，波段中心和宽度都不同：光谱对齐这一级在这里才有真正的检验，尤其是吸收带边缘"}
+    - {cell: radiometric/enmap-emit, primary_metric: xs_rmse, difficulty: "两条大气校正链不同；EMIT 过境时间不固定，太阳角和 EnMAP 可以差很多"}
+    - {cell: represent/enmap-s2, primary_metric: retrieval_same_raw, evaluator: src/hsi_harmonise/fm.py, samples: 246, difficulty: "波段配置不同时检索停在随机水平，和对齐做到哪一级无关：按波长生成输入层并不能代替统一波段"}
+    - {cell: densify/enmap-s2, primary_metric: rmse, evaluator: src/hsi_harmonise/fusion.py, split: block-folds-v1, samples: 200000, difficulty: "误差集中在 750–1300 nm 近红外平台，哨兵二号在这一段只有两个波段；集成离散度低估真实误差 6 倍以上"}
+  splits:
+    - name: ladder-blocks-v1
+      file: split/ladder-blocks-v1.json
+      kind: kfold
+      unit: "32×32 个 EnMAP 像元的块（960 m）"
+      seed: 0
+      groups:
+        - {name: fold-0, role: fold, count: 345}
+        - {name: fold-1, role: fold, count: 345}
+        - {name: fold-2, role: fold, count: 344}
+        - {name: fold-3, role: fold, count: 344}
+        - {name: fold-4, role: fold, count: 344}
+      note: "格罗宁根一景，EnMAP 30 m 网格上按 32×32 像元分块，块随机分到 5 折（种子 0，hsi_harmonise.fusion.block_folds）；每一折都当留出数据评一次，辐射调整只在另外四折上拟合。配对集有了多个站点之后换成按站点留出"
+    - name: block-folds-v1
+      file: split/block-folds-v1.json
+      kind: kfold
+      unit: "32×32 像元块"
+      seed: 0
+      groups:
+        - {name: fold-0, role: fold, count: 769}
+        - {name: fold-1, role: fold, count: 769}
+        - {name: fold-2, role: fold, count: 769}
+        - {name: fold-3, role: fold, count: 768}
+        - {name: fold-4, role: fold, count: 768}
+      note: "格罗宁根一景、哨兵二号 20 m 网格上按 32×32 像元（640 m）分块，块随机分到 5 折（种子 0）；每折留出时最多取 40000 个有效像元。时间加密这一步沿用"

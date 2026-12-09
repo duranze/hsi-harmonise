@@ -13,6 +13,26 @@ empty. Everything runs on openly downloadable data.
 > Status: a two-day demonstrator (December 2026), single EnMAP scene. Results are in
 > [`docs/report.md`](docs/report.md). Not production software.
 
+## Main line since December 2026: aligning data from several sensors
+
+The project now asks how far apart several hyperspectral sensors are over the same
+ground, and which alignment step removes how much of the difference. Three parts:
+
+- **Matched pairs** from public catalogues, no account needed: `scripts/find_pairs.py`,
+  lists in [`docs/pairs/`](docs/pairs/README.md). 153 EnMAP × Sentinel-2 pairs and 63
+  EnMAP × EMIT pairs so far.
+- **Alignment ladder**: one cross-sensor residual measured on held-out blocks after each
+  step (as delivered → geometric → spectral → radiometric): `scripts/run_ladder.py`.
+  On the Groningen pair the RMSE goes 0.038 → 0.021 → 0.023 → 0.017.
+- **Representation probe**: whether a pretrained foundation model retrieves the same
+  place across sensors at each rung: `scripts/run_fm_ladder.py`. With DOFA, raw-embedding
+  retrieval goes from 33 % to 97 %; with different band sets it stays at chance.
+
+Results: [`docs/alignment.md`](docs/alignment.md). Design:
+[`docs/design/2026-12-09-multi-sensor-alignment-design.md`](docs/design/2026-12-09-multi-sensor-alignment-design.md).
+The reconstruction of CHIME-like cubes described below is kept as a downstream use of
+aligned data.
+
 ## What it does
 
 ```
