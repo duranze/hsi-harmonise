@@ -118,16 +118,25 @@ def fit_band(x: np.ndarray, y: np.ndarray) -> dict:
     }
 
 
-def estimate_shift(ref: np.ndarray, moving: np.ndarray, upsample: int = 20) -> tuple[float, float]:
+def estimate_shift(ref: np.ndarray, moving: np.ndarray, upsample: int = 20, *,
+                   taper: bool = False) -> tuple[float, float]:
     """Sub-pixel (dy, dx) that moves ``moving`` onto ``ref`` (phase correlation).
 
     NaNs are replaced by the image mean before correlation.
+
+    ``taper=True`` removes the mean and applies a Hann window first. Without it the FFT
+    treats the crop as periodic, and the wrap-around edges pull the estimate towards zero
+    on smooth scenes: a true 0.6 px shift reads as 0.5 px at a correlation length of 3 px
+    and as 0.4 px at 5 px. The default stays ``False`` so earlier results reproduce.
     """
     from skimage.registration import phase_cross_correlation
 
     def prep(a):
         a = np.asarray(a, float)
-        return np.where(np.isfinite(a), a, np.nanmean(a))
+        a = np.where(np.isfinite(a), a, np.nanmean(a))
+        if taper:
+            a = (a - a.mean()) * np.outer(np.hanning(a.shape[0]), np.hanning(a.shape[1]))
+        return a
 
     (dy, dx), _, _ = phase_cross_correlation(prep(ref), prep(moving), upsample_factor=upsample,
                                              normalization=None)
