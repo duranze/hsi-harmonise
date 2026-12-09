@@ -1,0 +1,350 @@
+{
+ "hits": 3,
+ "items": [
+  {
+   "meta": {
+    "concept-id": "G4342391696-LPCLOUD",
+    "native-id": "EMIT_L2A_RFL_002_20230602T115522",
+    "collection-concept-id": "C4079844428-LPCLOUD"
+   },
+   "umm": {
+    "GranuleUR": "EMIT_L2A_RFL_002_20230602T115522",
+    "TemporalExtent": {
+     "RangeDateTime": {
+      "BeginningDateTime": "2023-06-02T11:55:22Z",
+      "EndingDateTime": "2023-06-02T11:55:41Z"
+     }
+    },
+    "SpatialExtent": {
+     "HorizontalSpatialDomain": {
+      "Geometry": {
+       "GPolygons": [
+        {
+         "Boundary": {
+          "Points": [
+           {
+            "Longitude": 8.365642057241812,
+            "Latitude": 36.74496633430646
+           },
+           {
+            "Longitude": 7.745558059062752,
+            "Latitude": 37.27743014823448
+           },
+           {
+            "Longitude": 6.634381345966707,
+            "Latitude": 36.47930724565735
+           },
+           {
+            "Longitude": 7.255119920098634,
+            "Latitude": 35.954136153503605
+           },
+           {
+            "Longitude": 8.365642057241812,
+            "Latitude": 36.74496633430646
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    },
+    "CloudCover": 100,
+    "AdditionalAttributes": [
+     {
+      "Name": "SOFTWARE_BUILD_VERSION",
+      "Values": [
+       "020004"
+      ]
+     },
+     {
+      "Name": "SOFTWARE_DELIVERY_VERSION",
+      "Values": [
+       "020004"
+      ]
+     },
+     {
+      "Name": "Identifier_product_doi_authority",
+      "Values": [
+       "https://doi.org"
+      ]
+     },
+     {
+      "Name": "Identifier_product_doi",
+      "Values": [
+       "10.5067/EMIT/EMITL2ARFL.002"
+      ]
+     },
+     {
+      "Name": "ORBIT",
+      "Values": [
+       "2315308"
+      ]
+     },
+     {
+      "Name": "ORBIT_SEGMENT",
+      "Values": [
+       "0"
+      ]
+     },
+     {
+      "Name": "SCENE",
+      "Values": [
+       "46"
+      ]
+     },
+     {
+      "Name": "SOLAR_ZENITH",
+      "Values": [
+       "15.61"
+      ]
+     },
+     {
+      "Name": "SOLAR_AZIMUTH",
+      "Values": [
+       "204.33"
+      ]
+     }
+    ],
+    "CollectionReference": {
+     "ShortName": "EMITL2ARFL",
+     "Version": "002"
+    },
+    "PGEVersionClass": {
+     "PGEName": "emit-sds-l2a",
+     "PGEVersion": "v2.0.3"
+    }
+   }
+  },
+  {
+   "meta": {
+    "concept-id": "G2715768791-LPCLOUD",
+    "native-id": "EMIT_L2A_RFL_001_20230602T115522_2315308_046",
+    "collection-concept-id": "C2408750690-LPCLOUD"
+   },
+   "umm": {
+    "GranuleUR": "EMIT_L2A_RFL_001_20230602T115522_2315308_046",
+    "TemporalExtent": {
+     "RangeDateTime": {
+      "BeginningDateTime": "2023-06-02T11:55:22Z",
+      "EndingDateTime": "2023-06-02T11:55:41Z"
+     }
+    },
+    "SpatialExtent": {
+     "HorizontalSpatialDomain": {
+      "Geometry": {
+       "GPolygons": [
+        {
+         "Boundary": {
+          "Points": [
+           {
+            "Longitude": 7.904649257659912,
+            "Latitude": 37.3920783996582
+           },
+           {
+            "Longitude": 6.630721092224121,
+            "Latitude": 36.48458480834961
+           },
+           {
+            "Longitude": 7.091674327850342,
+            "Latitude": 35.83750534057617
+           },
+           {
+            "Longitude": 8.365602493286133,
+            "Latitude": 36.744998931884766
+           },
+           {
+            "Longitude": 7.904649257659912,
+            "Latitude": 37.3920783996582
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    },
+    "CloudCover": 74,
+    "AdditionalAttributes": [
+     {
+      "Name": "SOFTWARE_BUILD_VERSION",
+      "Values": [
+       "010616"
+      ]
+     },
+     {
+      "Name": "SOFTWARE_DELIVERY_VERSION",
+      "Values": [
+       "010616"
+      ]
+     },
+     {
+      "Name": "Identifier_product_doi_authority",
+      "Values": [
+       "https://doi.org"
+      ]
+     },
+     {
+      "Name": "Identifier_product_doi",
+      "Values": [
+       "10.5067/EMIT/EMITL2ARFL.001"
+      ]
+     },
+     {
+      "Name": "ORBIT",
+      "Values": [
+       "2315308"
+      ]
+     },
+     {
+      "Name": "ORBIT_SEGMENT",
+      "Values": [
+       "0"
+      ]
+     },
+     {
+      "Name": "SCENE",
+      "Values": [
+       "46"
+      ]
+     },
+     {
+      "Name": "SOLAR_ZENITH",
+      "Values": [
+       "15.61"
+      ]
+     },
+     {
+      "Name": "SOLAR_AZIMUTH",
+      "Values": [
+       "204.33"
+      ]
+     }
+    ],
+    "CollectionReference": {
+     "ShortName": "EMITL2ARFL",
+     "Version": "001"
+    },
+    "PGEVersionClass": {
+     "PGEName": "emit-sds-l2a",
+     "PGEVersion": "v1.3.3"
+    }
+   }
+  },
+  {
+   "meta": {
+    "concept-id": "G2719050232-LPCLOUD",
+    "native-id": "EMIT_L2A_RFL_001_20230602T115704_2315308_047",
+    "collection-concept-id": "C2408750690-LPCLOUD"
+   },
+   "umm": {
+    "GranuleUR": "EMIT_L2A_RFL_001_20230602T115704_2315308_047",
+    "TemporalExtent": {
+     "RangeDateTime": {
+      "BeginningDateTime": "2023-06-02T11:57:04Z",
+      "EndingDateTime": "2023-06-02T11:57:16Z"
+     }
+    },
+    "SpatialExtent": {
+     "HorizontalSpatialDomain": {
+      "Geometry": {
+       "GPolygons": [
+        {
+         "Boundary": {
+          "Points": [
+           {
+            "Longitude": 13.837281227111816,
+            "Latitude": 41.14842224121094
+           },
+           {
+            "Longitude": 12.859286308288574,
+            "Latitude": 40.5821533203125
+           },
+           {
+            "Longitude": 13.256882667541504,
+            "Latitude": 39.895477294921875
+           },
+           {
+            "Longitude": 14.234877586364746,
+            "Latitude": 40.46174621582031
+           },
+           {
+            "Longitude": 13.837281227111816,
+            "Latitude": 41.14842224121094
+           }
+          ]
+         }
+        }
+       ]
+      }
+     }
+    },
+    "CloudCover": 0,
+    "AdditionalAttributes": [
+     {
+      "Name": "SOFTWARE_BUILD_VERSION",
+      "Values": [
+       "010616"
+      ]
+     },
+     {
+      "Name": "SOFTWARE_DELIVERY_VERSION",
+      "Values": [
+       "010616"
+      ]
+     },
+     {
+      "Name": "Identifier_product_doi_authority",
+      "Values": [
+       "https://doi.org"
+      ]
+     },
+     {
+      "Name": "Identifier_product_doi",
+      "Values": [
+       "10.5067/EMIT/EMITL2ARFL.001"
+      ]
+     },
+     {
+      "Name": "ORBIT",
+      "Values": [
+       "2315308"
+      ]
+     },
+     {
+      "Name": "ORBIT_SEGMENT",
+      "Values": [
+       "1"
+      ]
+     },
+     {
+      "Name": "SCENE",
+      "Values": [
+       "47"
+      ]
+     },
+     {
+      "Name": "SOLAR_ZENITH",
+      "Values": [
+       "21.52"
+      ]
+     },
+     {
+      "Name": "SOLAR_AZIMUTH",
+      "Values": [
+       "215.61"
+      ]
+     }
+    ],
+    "CollectionReference": {
+     "ShortName": "EMITL2ARFL",
+     "Version": "001"
+    },
+    "PGEVersionClass": {
+     "PGEName": "emit-sds-l2a",
+     "PGEVersion": "v1.3.3"
+    }
+   }
+  }
+ ]
+}

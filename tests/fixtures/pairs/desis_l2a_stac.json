@@ -1,0 +1,88 @@
+{
+ "numberMatched": null,
+ "numberReturned": 2,
+ "links": [],
+ "features": [
+  {
+   "type": "Feature",
+   "id": "DESIS-HSI-L2A-DT0671952392_039-20211230T105410-V0220",
+   "collection": "DESIS_HSI_L2A",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -8.578989,
+       20.179764
+      ],
+      [
+       -8.179345,
+       20.178354
+      ],
+      [
+       -8.177116,
+       20.598769
+      ],
+      [
+       -8.577846,
+       20.600211
+      ],
+      [
+       -8.578989,
+       20.179764
+      ]
+     ]
+    ]
+   },
+   "bbox": [
+    -8.578989433877402,
+    20.17835397308478,
+    -8.17711646477048,
+    20.6002114791687
+   ],
+   "properties": {
+    "created": "2025-03-12T19:02:21.990Z",
+    "updated": "2025-03-12T19:02:21.990Z",
+    "datetime": "2021-12-30T10:58:23.124164Z",
+    "start_datetime": "2021-12-30T10:58:20.950978Z",
+    "end_datetime": "2021-12-30T10:58:25.297350Z",
+    "platform": "ISS",
+    "gsd": 30.0,
+    "proj:epsg": null,
+    "sci:doi": "10.15489/hxom21uqeo90",
+    "eo:cloud_cover": 0.0,
+    "view:sun_azimuth": 148.961596,
+    "view:sun_elevation": 39.884665,
+    "processing:facility": "NZ",
+    "processing:level": "L2A",
+    "ceosard:specification": "SR",
+    "ceosard:specification_version": "5.0.1",
+    "ceosard:type": "optical",
+    "desis:datatakeID": "0671952392",
+    "desis:eastern_geometric_accuracy": 27.133647,
+    "desis:imageID": "0671952392039",
+    "desis:missionPhase": "routine",
+    "desis:nodata": "-32768",
+    "desis:northern_geometric_accuracy": 30.542806,
+    "desis:numberOfTiles": "39",
+    "desis:ozoneValue": "330",
+    "desis:raster_space": "PixelIsArea",
+    "desis:sceneAzimuthAngle": 35.75,
+    "desis:sceneIncidenceAngle": 1.84,
+    "desis:season": "summer",
+    "desis:si_wavelength_unit": "Nanometer",
+    "desis:tileID": "039",
+    "mission": "DESIS",
+    "processing:datetime": "2025-02-25T08:38:52.211372Z",
+    "processing:version": "02.20",
+    "proj:code": "EPSG:32629",
+    "sci:citation": "DLR (2021): DESIS L1A Product DESIS-HSI-L1A-DT0671952392_039-20211230T105410-V0213 doi: 10.15489/hxom21uqeo90 Processed to Level 2A (version: 02.20, parameters: U0BLNNXXS330G4)",
+    "statistic": {
+     "cloud_shadow": 0.0,
+     "defectivePixels": 0.0,
+     "haze_cover": 34.3049020183
+    }
+   }
+  }
+ ]
+}
