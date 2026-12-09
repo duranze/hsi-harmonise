@@ -109,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         **P.summarise(rows),
         "hull_used_pairs": sum(r["hull_used"] for r in rows),
         "best_candidates_rule": "tier, then worse cloud of the two, then larger overlap "
-                                "fraction, then smaller |gap|; at most one per site",
+                                "fraction, then smaller |gap|; at most one per site and one per (datatake A, scene B)",
         "best_candidates": P.best_candidates(rows, args.n_best),
     }
     (out / f"{args.pair}.summary.json").write_text(

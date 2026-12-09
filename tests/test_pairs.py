@@ -152,6 +152,14 @@ def test_best_candidates_one_per_site():
     assert len(rows) == 3 and len(P.best_candidates(rows)) == 1
 
 
+def test_best_candidates_one_per_datatake_event():
+    b = [_scene("emit", "b", T0 + timedelta(minutes=5), _square(10, 40, 1.0))]
+    a = [_scene("enmap", f"t{i}", T0, _square(10, 39.6 + 0.4 * i, 0.1), datatake="0007")
+         for i in range(3)]
+    rows = P.pair_rows(P.find_pairs(a, b), "x")
+    assert len({r["site"] for r in rows}) == 3 and len(P.best_candidates(rows)) == 1
+
+
 def test_month_windows_newest_first():
     t0 = datetime(2022, 11, 15, tzinfo=timezone.utc)
     t1 = datetime(2023, 1, 10, 23, 59, 59, tzinfo=timezone.utc)

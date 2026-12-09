@@ -505,12 +505,15 @@ def candidate_score(row: dict) -> tuple:
 
 
 def best_candidates(rows: list[dict], n: int = 15) -> list[dict]:
-    """Top ``n`` rows by :func:`candidate_score`, at most one per site."""
+    """Top ``n`` rows by :func:`candidate_score`, at most one per site and one per
+    acquisition event (A datatake × B scene), so neighbouring tiles of one datatake
+    paired with the same B scene count once."""
     seen, out = set(), []
     for r in sorted(rows, key=candidate_score):
-        if r["site"] in seen:
+        event = (r["datatake_a"] or r["id_a"], r["id_b"])
+        if r["site"] in seen or event in seen:
             continue
-        seen.add(r["site"])
+        seen |= {r["site"], event}
         out.append(r)
         if len(out) == n:
             break
@@ -686,7 +689,10 @@ def _list_desis(c, bbox, t0, t1):
 
 
 def _list_s2(c, bbox, t0, t1):
-    return [scene_from_s2(f) for f in stac_features(c, EARTH_SEARCH, "sentinel-2-l2a", bbox, t0, t1)]
+    # Earth Search items are ~21 kB each; pages above ~280 items exceed its gateway's
+    # response-size limit and come back as HTTP 502, so keep pages at 200.
+    return [scene_from_s2(f)
+            for f in stac_features(c, EARTH_SEARCH, "sentinel-2-l2a", bbox, t0, t1, limit=200)]
 
 
 def _list_emit(c, bbox, t0, t1):
